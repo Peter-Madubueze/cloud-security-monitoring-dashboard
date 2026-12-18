@@ -1,0 +1,80 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Read-only AWS security monitoring starter. The Lambda function lists S3
+  buckets, reads public-access settings, and describes EC2 security groups.
+  It does not create, modify, or delete AWS resources.
+
+Parameters:
+  ScanRegion:
+    Type: String
+    Default: us-east-1
+    Description: Region used for EC2 security group Describe calls.
+
+Globals:
+  Function:
+    Timeout: 60
+    MemorySize: 256
+    Runtime: python3.12
+    Architectures:
+      - x86_64
+
+Resources:
+  SecurityMonitorFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: aws-defensive-security-monitor
+      Handler: src.lambda_handler.handler
+      CodeUri: .
+      Description: Read-only S3 public exposure and EC2 security group checks.
+      Environment:
+        Variables:
+          SCAN_MODE: live
+      Policies:
+        - Statement:
+            - Sid: ReadOnlyIdentity
+              Effect: Allow
+              Action:
+                - sts:GetCallerIdentity
+              Resource: "*"
+            - Sid: ReadOnlyS3Inventory
+              Effect: Allow
+              Action:
+                - s3:ListAllMyBuckets
+                - s3:GetBucketLocation
+                - s3:GetBucketAcl
+                - s3:GetBucketPublicAccessBlock
+                - s3:GetBucketPolicyStatus
+                - s3:GetAccountPublicAccessBlock
+              Resource: "*"
+            - Sid: ReadOnlyEc2SecurityGroups
+              Effect: Allow
+              Action:
+                - ec2:DescribeSecurityGroups
+              Resource: "*"
+      Events:
+        ScheduledScan:
+          Type: Schedule
+          Properties:
+            Schedule: rate(1 day)
+            Description: Daily read-only security scan.
+            Enabled: false
+
+Outputs:
+  FunctionName:
+    Description: Lambda function that runs the read-only checks.
+    Value: !Ref SecurityMonitorFunction
+  FunctionArn:
+    Description: ARN of the scan function.
+    Value: !GetAtt SecurityMonitorFunction.Arn
+  RequiredReadOnlyActions:
+    Description: IAM actions used by the scanner. No write actions are granted.
+    Value: >-
+      sts:GetCallerIdentity,
+      s3:ListAllMyBuckets,
+      s3:GetBucketLocation,
+      s3:GetBucketAcl,
+      s3:GetBucketPublicAccessBlock,
+      s3:GetBucketPolicyStatus,
+      s3:GetAccountPublicAccessBlock,
+      ec2:DescribeSecurityGroups

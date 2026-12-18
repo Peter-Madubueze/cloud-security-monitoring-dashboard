@@ -1,0 +1,167 @@
+:root {
+  color-scheme: dark;
+  --bg: #0d1420;
+  --panel: #162132;
+  --line: #2b3d56;
+  --text: #e7eef8;
+  --muted: #93a4bb;
+  --accent: #5eb1ff;
+  --critical: #ef4444;
+  --high: #f97316;
+  --medium: #eab308;
+  --low: #38bdf8;
+  --info: #94a3b8;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+  background: radial-gradient(circle at top, #16263d 0%, var(--bg) 42%);
+  color: var(--text);
+}
+
+.topbar, main, footer {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 12px;
+}
+
+h1 { margin: 0 0 8px; font-size: 32px; }
+.subtitle, .muted, footer { color: var(--muted); }
+
+.topbar-meta {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.badge, button, select, input {
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  padding: 8px 12px;
+}
+
+.badge-mock { border-color: #3b82f6; color: #bfdbfe; }
+.badge-live { border-color: #22c55e; color: #bbf7d0; }
+
+button {
+  cursor: pointer;
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+}
+
+.meta-grid, .severity-grid {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.meta-grid { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.severity-grid { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+
+.meta-grid article, .sev, table, .errors {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.meta-grid article, .sev { padding: 14px 16px; }
+.meta-grid h2, .sev h2 {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.meta-grid p, .sev p { margin: 8px 0 0; font-size: 22px; }
+
+.sev-critical { border-top: 3px solid var(--critical); }
+.sev-high { border-top: 3px solid var(--high); }
+.sev-medium { border-top: 3px solid var(--medium); }
+.sev-low { border-top: 3px solid var(--low); }
+.sev-info { border-top: 3px solid var(--info); }
+.sev-total { border-top: 3px solid var(--accent); }
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.toolbar label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.toolbar .search { flex: 1; min-width: 220px; }
+
+table { width: 100%; border-collapse: collapse; overflow: hidden; table-layout: fixed; }
+th, td { padding: 14px; border-bottom: 1px solid var(--line); vertical-align: top; text-align: left; }
+th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+th:nth-child(1), td:nth-child(1) { width: 108px; }
+th:nth-child(2), td:nth-child(2) { width: 250px; }
+th:nth-child(4), td:nth-child(4) { width: 250px; }
+td p { margin: 6px 0 0; color: #c9d6e8; }
+.resource-id {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: nowrap;
+}
+td:nth-child(2) .muted { white-space: nowrap; }
+td:nth-child(4) {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.recommendation span { color: var(--accent); }
+
+.pill {
+  display: inline-block;
+  min-width: 78px;
+  text-align: center;
+  border-radius: 999px;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.pill-critical { background: #7f1d1d; }
+.pill-high { background: #9a3412; }
+.pill-medium { background: #854d0e; }
+.pill-low { background: #1e3a5f; }
+.pill-info { background: #334155; }
+
+.errors { padding: 16px 20px; margin-top: 20px; }
+.hidden { display: none; }
+
+@media (max-width: 720px) {
+  .topbar { flex-direction: column; }
+  table, thead, tbody, th, td, tr { display: block; }
+  thead { display: none; }
+  tr { border-bottom: 1px solid var(--line); }
+  th:nth-child(1), td:nth-child(1),
+  th:nth-child(2), td:nth-child(2),
+  th:nth-child(4), td:nth-child(4) { width: auto; }
+  .resource-id, td:nth-child(2) .muted, td:nth-child(4) { white-space: normal; }
+}
