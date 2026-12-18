@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AWS Security Findings Report</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; font-family: "Segoe UI", sans-serif; background: #0f1724; color: #e8eef7; }
+    header, main, footer { max-width: 1100px; margin: 0 auto; padding: 24px; }
+    h1 { margin: 0 0 8px; }
+    .muted { color: #9fb0c7; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 24px 0; }
+    .card { background: #182334; border: 1px solid #2a3b53; border-radius: 10px; padding: 14px; }
+    .card p { font-size: 28px; margin: 8px 0 0; }
+    table { width: 100%; border-collapse: collapse; background: #182334; }
+    th, td { text-align: left; padding: 12px; border-bottom: 1px solid #2a3b53; vertical-align: top; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .CRITICAL { background: #7f1d1d; }
+    .HIGH { background: #9a3412; }
+    .MEDIUM { background: #854d0e; }
+    .LOW { background: #1e3a5f; }
+    .INFO { background: #334155; }
+  </style>
+</head>
+<body>
+  <header>
+    <p class="muted">Read-only AWS security report · {{ report.mode }} mode</p>
+    <h1>AWS Security Findings Report</h1>
+    <p class="muted">Account {{ report.account_id }} · Region {{ report.region }} · {{ report.generated_at }}</p>
+  </header>
+  <main>
+    <section class="grid">
+      <article class="card"><div>Critical</div><p>{{ report.summary.by_severity.CRITICAL }}</p></article>
+      <article class="card"><div>High</div><p>{{ report.summary.by_severity.HIGH }}</p></article>
+      <article class="card"><div>Medium</div><p>{{ report.summary.by_severity.MEDIUM }}</p></article>
+      <article class="card"><div>Low</div><p>{{ report.summary.by_severity.LOW }}</p></article>
+      <article class="card"><div>Total</div><p>{{ report.summary.total }}</p></article>
+    </section>
+    <p class="muted">Scanned {{ report.resources_scanned.s3_buckets }} S3 buckets and {{ report.resources_scanned.security_groups }} security groups.</p>
+    <table>
+      <thead>
+        <tr><th>Severity</th><th>Resource</th><th>Finding</th></tr>
+      </thead>
+      <tbody>
+        {% for finding in report.findings %}
+        <tr>
+          <td><span class="pill {{ finding.severity }}">{{ finding.severity }}</span></td>
+          <td>{{ finding.resource_id }}<div class="muted">{{ finding.resource_type }}</div></td>
+          <td>
+            <strong>{{ finding.title }}</strong>
+            <p>{{ finding.description }}</p>
+            <p class="muted">{{ finding.recommendation }}</p>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="3">No findings from the current checks.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </main>
+  <footer class="muted">Generated from defensive read-only checks. This file does not include credentials.</footer>
+  <script type="application/json" id="report-data">{{ report | tojson }}</script>
+</body>
+</html>

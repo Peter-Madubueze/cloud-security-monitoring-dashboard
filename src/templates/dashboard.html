@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AWS Defensive Security Monitor</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">Read-only AWS checks</p>
+      <h1>AWS Defensive Security Monitor</h1>
+      <p class="subtitle">S3 public exposure and EC2 security group ingress findings.</p>
+    </div>
+    <div class="topbar-meta">
+      {% if mock %}
+      <span class="badge badge-mock">Demo mode · sample data</span>
+      {% else %}
+      <span class="badge badge-live">Live AWS read-only scan</span>
+      {% endif %}
+      <button id="refresh-btn" type="button">Re-run scan</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="meta-grid" aria-label="Scan metadata">
+      <article>
+        <h2>Account</h2>
+        <p id="meta-account">{{ report.account_id }}</p>
+      </article>
+      <article>
+        <h2>Region</h2>
+        <p id="meta-region">{{ report.region }}</p>
+      </article>
+      <article>
+        <h2>Generated</h2>
+        <p id="meta-generated">{{ report.generated_at }}</p>
+      </article>
+      <article>
+        <h2>Resources scanned</h2>
+        <p id="meta-resources">{{ report.resources_scanned.s3_buckets }} buckets · {{ report.resources_scanned.security_groups }} security groups</p>
+      </article>
+    </section>
+
+    <section class="severity-grid" aria-label="Findings by severity">
+      <article class="sev sev-critical"><h2>Critical</h2><p id="count-critical">{{ report.summary.by_severity.CRITICAL }}</p></article>
+      <article class="sev sev-high"><h2>High</h2><p id="count-high">{{ report.summary.by_severity.HIGH }}</p></article>
+      <article class="sev sev-medium"><h2>Medium</h2><p id="count-medium">{{ report.summary.by_severity.MEDIUM }}</p></article>
+      <article class="sev sev-low"><h2>Low</h2><p id="count-low">{{ report.summary.by_severity.LOW }}</p></article>
+      <article class="sev sev-info"><h2>Info</h2><p id="count-info">{{ report.summary.by_severity.INFO }}</p></article>
+      <article class="sev sev-total"><h2>Total</h2><p id="count-total">{{ report.summary.total }}</p></article>
+    </section>
+
+    <section class="toolbar">
+      <label>
+        Severity
+        <select id="filter-severity">
+          <option value="">All</option>
+          <option>CRITICAL</option>
+          <option>HIGH</option>
+          <option>MEDIUM</option>
+          <option>LOW</option>
+          <option>INFO</option>
+        </select>
+      </label>
+      <label>
+        Check
+        <select id="filter-check">
+          <option value="">All</option>
+        </select>
+      </label>
+      <label class="search">
+        Search
+        <input id="filter-search" type="search" placeholder="Resource, title, or description">
+      </label>
+    </section>
+
+    <section>
+      <table>
+        <thead>
+          <tr>
+            <th>Severity</th>
+            <th>Resource</th>
+            <th>Finding</th>
+            <th>Check</th>
+          </tr>
+        </thead>
+        <tbody id="findings-body">
+          {% for finding in report.findings %}
+          <tr class="finding-row" data-severity="{{ finding.severity }}" data-check="{{ finding.check }}" data-search="{{ finding.resource_id }} {{ finding.title }} {{ finding.description }}">
+            <td><span class="pill pill-{{ finding.severity | lower }}">{{ finding.severity }}</span></td>
+            <td>
+              <div class="resource-id">{{ finding.resource_id }}</div>
+              <div class="muted">{{ finding.resource_type }}</div>
+              {% if finding.region %}<div class="muted">{{ finding.region }}</div>{% endif %}
+            </td>
+            <td>
+              <strong>{{ finding.title }}</strong>
+              <p>{{ finding.description }}</p>
+              <p class="recommendation"><span>Recommendation:</span> {{ finding.recommendation }}</p>
+            </td>
+            <td class="muted">{{ finding.check }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4">No findings from the current checks.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    {% if report.errors %}
+    <section class="errors">
+      <h2>Scan errors</h2>
+      <ul>
+        {% for error in report.errors %}
+        <li>{{ error.operation }} on {{ error.resource_id }}: {{ error.error_code }} — {{ error.message }}</li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+  </main>
+
+  <footer>
+    <p>This dashboard only displays results from read-only AWS describe, get, and list APIs. Demo mode uses built-in sample responses and does not contact AWS.</p>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
